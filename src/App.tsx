@@ -17,6 +17,7 @@ import {
   TTS_MODELS,
   DEFAULT_CONFIG,
   DEFAULT_INSTRUCTIONS,
+  getVoicesSorted,
   type SessionConfig,
   type TTSModelOption,
 } from './config';
@@ -122,7 +123,8 @@ function ConfigPanel({
 
   const handleTTSChange = (ttsId: string) => {
     const model = TTS_MODELS.find((m) => m.id === ttsId) as TTSModelOption;
-    update({ tts: ttsId, voice: model.voices[0].id });
+    const sorted = getVoicesSorted(model.voices, config.language);
+    update({ tts: ttsId, voice: sorted[0].id });
   };
 
   const selectedLLM = LLM_MODELS.find((m) => m.id === config.llm);
@@ -238,17 +240,20 @@ function ConfigPanel({
               </select>
             </div>
 
-            {/* Voice */}
-            <div className="config-field">
-              <label className="field-label">Voice</label>
+            {/* Voice — sorted by language match */}
+            <div className="config-field config-field-full">
+              <label className="field-label">
+                Voice
+                <span className="field-count">{selectedTTS.voices.length} voices</span>
+              </label>
               <select
                 className="config-select"
                 value={config.voice}
                 onChange={(e) => update({ voice: e.target.value })}
               >
-                {selectedTTS.voices.map((v) => (
+                {getVoicesSorted(selectedTTS.voices, config.language).map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name} — {v.description}
+                    [{v.locale}] {v.name} ({v.gender}) — {v.description}
                   </option>
                 ))}
               </select>
